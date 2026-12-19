@@ -2,7 +2,7 @@
 // make.fun entry: writes a single deadpan status line to entry.txt
 // (and /output/entry.txt when that directory is available, per the gate).
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 
 const line =
   "Day 3 update: the five-minute task is 90% done — the last 10% has spawned sub-tasks and started a support group.";
@@ -12,16 +12,12 @@ if ([...line].length < 1 || [...line].length > 160 || line.includes("\n")) {
   throw new Error("entry line violates the 1–160 character one-line gate");
 }
 
-function write(path: string): void {
+function write(path) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, line + "\n", "utf8");
 }
 
-write("entry.txt");
-try {
-  write("/output/entry.txt");
-} catch {
-  // Local runs may not have /output; entry.txt above is the deliverable.
-}
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+write(join(outputDir, "entry.txt"));
 console.log(line);
 console.log(`(${[...line].length} characters)`);
